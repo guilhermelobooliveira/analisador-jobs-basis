@@ -1,5 +1,9 @@
 # JobLens Basis — analisador local de jobs fictícios
 
+[**Acessar demonstração online**](https://pages.toqi.life/p/7rd3t6a7q3ie5hg4a7k6xcbvr4)
+
+A demonstração é educativa e não se conecta a sistemas reais. Use apenas dados fictícios.
+
 Aplicação web estática, responsiva e sem dependências de produção para visualizar execuções de jobs em uma amostra sintética ou importar um CSV local. Demonstra interface, leitura/validação de dados e indicadores básicos. **Não é um produto SAP, não se conecta a SAP e não foi implantado em ambiente empresarial.**
 
 ## Funcionalidades
