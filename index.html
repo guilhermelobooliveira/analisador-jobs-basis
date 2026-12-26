@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102c45">
+  <title>JobLens Basis — Analisador local de jobs</title><link rel="stylesheet" href="styles.css"><script defer src="core.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#inicio" aria-label="JobLens Basis, início"><span class="brand-mark">JL</span><span>JobLens <b>Basis</b></span></a><span class="offline"><i aria-hidden="true"></i> Processamento local · offline</span></header>
+  <main id="inicio" class="container">
+    <section class="hero" aria-labelledby="page-title"><div><p class="eyebrow">PORTFÓLIO · DADOS SINTÉTICOS</p><h1 id="page-title">Visão clara da execução de jobs</h1><p class="intro">Explore uma amostra fictícia ou carregue um CSV local. Seus dados permanecem neste dispositivo.</p></div><div class="hero-icon" aria-hidden="true">▤</div></section>
+    <section class="notice" aria-label="Aviso de demonstração"><span class="notice-icon" aria-hidden="true">i</span><p><strong>Demonstração independente.</strong> Não se conecta ao SAP nem representa um produto SAP. Todos os exemplos são fictícios.</p></section>
+    <section class="controls panel" aria-labelledby="data-title"><div class="section-head"><div><p class="eyebrow">FONTE DE DADOS</p><h2 id="data-title">Jobs para analisar</h2></div><button type="button" class="button button-quiet" id="reset-button">Restaurar amostra</button></div>
+      <div class="upload-row"><label class="button button-primary file-label" for="csv-file"><span aria-hidden="true">＋</span> Carregar CSV local</label><input id="csv-file" type="file" accept=".csv,text/csv" aria-describedby="csv-help"><p id="csv-help" class="helper">CSV processado apenas no navegador. <a href="sample-jobs.csv" download>Baixar exemplo sintético</a></p></div>
+      <div id="file-status" class="file-status" role="status" aria-live="polite">Exibindo amostra fictícia incorporada.</div><div id="error-box" class="error-box" role="alert" hidden></div>
+    </section>
+    <section class="metrics" aria-label="Indicadores"><article class="metric panel"><span class="metric-label">Total de jobs</span><strong id="metric-total">0</strong><span class="metric-foot">no conjunto selecionado</span></article><article class="metric panel"><span class="metric-label">Concluídos com sucesso</span><strong id="metric-success">0</strong><span class="metric-foot">status SUCCESS</span></article><article class="metric panel"><span class="metric-label">Falhas</span><strong id="metric-failed">0</strong><span class="metric-foot">status FAILED</span></article><article class="metric panel"><span class="metric-label">Duração média</span><strong><span id="metric-average">0</span><small> min</small></strong><span class="metric-foot">inclui jobs em execução</span></article></section>
+    <section class="jobs panel" aria-labelledby="jobs-title"><div class="section-head table-head"><div><p class="eyebrow">MONITORAMENTO</p><h2 id="jobs-title">Execuções recentes</h2></div><label class="filter-label" for="status-filter">Filtrar status<select id="status-filter"><option value="ALL">Todos os status</option><option value="SUCCESS">Sucesso</option><option value="FAILED">Falha</option><option value="RUNNING">Em execução</option><option value="CANCELLED">Cancelado</option></select></label></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Job</th><th scope="col">Status</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Duração</th><th scope="col">Host</th></tr></thead><tbody id="jobs-body"></tbody></table></div><p id="empty-state" class="empty-state" hidden>Nenhum job corresponde a este filtro.</p><p class="table-note">Horários de exemplo: UTC. Durações e identificadores são fictícios.</p>
+    </section>
+    <footer><span>JobLens Basis · projeto demonstrativo</span><span>Sem chamadas de rede · sem envio de arquivos</span></footer>
+  </main>
+</body>
+</html>
