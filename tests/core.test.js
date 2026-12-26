@@ -1,0 +1,18 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { parseCSV, parseJobsCSV, summarize } = require('../core.js');
+const header = 'job_name,status,start_time,end_time,duration_minutes,host';
+const good = `${header}\n"Z, DAILY",SUCCESS,2026-12-26T03:00:00Z,2026-12-26T03:04:00Z,4,app-01\n`;
+test('CSV aceita BOM, CRLF, aspas e vírgula em valor', () => { const jobs = parseJobsCSV('\uFEFF' + good.replace(/\n/g, '\r\n')); assert.equal(jobs.length, 1); assert.equal(jobs[0].job_name, 'Z, DAILY'); assert.equal(jobs[0].duration_minutes, 4); });
+test('parser respeita aspas duplicadas e quebra de linha citada', () => assert.deepEqual(parseCSV('a,b\n"linha 1\nlinha ""2""",x'), [['a','b'], ['linha 1\nlinha "2"','x']]));
+test('linhas vazias finais são ignoradas', () => assert.equal(parseJobsCSV(good + '\n').length, 1));
+test('falha em campo citado sem fechamento', () => assert.throws(() => parseCSV('a,b\n"sem fim,x'), /não foi fechado/));
+test('falha em campo com aspas malformadas', () => assert.throws(() => parseCSV('a,b\nx"y,z'), /aspas em campo/));
+test('falha se faltar cabeçalho obrigatório', () => assert.throws(() => parseJobsCSV('job_name,status\nx,SUCCESS'), /colunas obrigatórias ausentes/i));
+test('falha em cabeçalho duplicado', () => assert.throws(() => parseJobsCSV(`${header},host\nZ,SUCCESS,2026-12-26T03:00:00Z,2026-12-26T03:04:00Z,4,h,h`), /Cabeçalho duplicado/));
+test('falha em quantidade de colunas inconsistente', () => assert.throws(() => parseJobsCSV(`${header}\nx,SUCCESS,2026-12-26T03:00:00Z,2026-12-26T03:04:00Z,4`), /esperadas 6 colunas/));
+test('falha em status não suportado', () => assert.throws(() => parseJobsCSV(`${header}\nx,WAITING,2026-12-26T03:00:00Z,2026-12-26T03:04:00Z,4,h`), /status inválido/));
+test('valida duração finita e não negativa', () => { for (const duration of ['-1','NaN','Infinity','']) assert.throws(() => parseJobsCSV(`${header}\nx,SUCCESS,2026-12-26T03:00:00Z,2026-12-26T03:04:00Z,${duration},h`), /duration_minutes/); });
+test('RUNNING exige fim vazio; finalizado exige horário final', () => { assert.throws(() => parseJobsCSV(`${header}\nx,RUNNING,2026-12-26T03:00:00Z,2026-12-26T03:04:00Z,4,h`), /RUNNING deve ter/); assert.throws(() => parseJobsCSV(`${header}\nx,FAILED,2026-12-26T03:00:00Z,,4,h`), /end_time é obrigatório/); });
+test('resumo calcula totais, contagens, média e conjunto vazio', () => { const jobs = parseJobsCSV(`${header}\nx,SUCCESS,2026-12-26T03:00:00Z,2026-12-26T03:04:00Z,4,h\ny,FAILED,2026-12-26T03:00:00Z,2026-12-26T03:10:00Z,6,h`); const totals = summarize(jobs); assert.equal(totals.total, 2); assert.equal(totals.counts.SUCCESS, 1); assert.equal(totals.counts.FAILED, 1); assert.equal(totals.averageMinutes, 5); assert.deepEqual(summarize([]), { total: 0, counts: { SUCCESS: 0, FAILED: 0, RUNNING: 0, CANCELLED: 0 }, averageMinutes: 0 }); });
